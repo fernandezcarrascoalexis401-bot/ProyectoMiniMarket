@@ -1,0 +1,15 @@
+.unauth {
+  background-color: #f8f9fa;
+}
+
+.unauth-icon {
+  width: 80px;
+  height: 80px;
+  background-color: #fde8e8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  color: #dc3545;
+}

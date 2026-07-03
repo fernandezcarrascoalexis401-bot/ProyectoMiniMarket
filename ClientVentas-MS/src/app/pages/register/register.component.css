@@ -1,0 +1,41 @@
+.register-wrapper {
+  background: linear-gradient(135deg, #f0f2f5 0%, #e8ecf0 100%);
+  min-height: 100vh;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.card-top {
+  border-bottom: 1px solid #dee2e6;
+  background-color: #ffffff;
+}
+
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  background-color: #e8f0fe;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: #0d6efd;
+}
+
+.btn-primary {
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    margin: 1rem;
+    border-radius: 0.75rem;
+  }
+}

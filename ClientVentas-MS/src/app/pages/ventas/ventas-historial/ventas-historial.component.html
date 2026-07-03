@@ -1,0 +1,150 @@
+<div class="historial-page">
+
+  <!-- Encabezado -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-clock-history text-primary me-2"></i>Historial de ventas
+      </h4>
+      <p class="text-muted small mb-0">
+        @if (modo() === 'todas') {
+          Mostrando todas las ventas registradas
+        } @else {
+          Historial de compras de
+          <strong>{{ clienteActivo()!.nombres }} {{ clienteActivo()!.apellidos }}</strong>
+        }
+      </p>
+    </div>
+    <a routerLink="/ventas" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-2"></i>Nueva venta
+    </a>
+  </div>
+
+  <!-- Buscador de cliente -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <form [formGroup]="formBuscarCliente" (ngSubmit)="buscarPorCliente()"
+            class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-medium">Buscar historial por DNI del cliente</label>
+          <input
+            type="text"
+            formControlName="dni"
+            class="form-control"
+            placeholder="Ej: 71234567"
+            maxlength="8"
+            [class.is-invalid]="formBuscarCliente.get('dni')!.invalid
+                                 && formBuscarCliente.get('dni')!.touched"
+          />
+          <div class="invalid-feedback">DNI debe tener 8 dígitos.</div>
+        </div>
+        <div class="col-12 col-md-auto">
+          <button type="submit" class="btn btn-primary" [disabled]="cargando()">
+            <i class="bi bi-search me-2"></i>Buscar
+          </button>
+        </div>
+        @if (modo() === 'por-cliente') {
+          <div class="col-12 col-md-auto">
+            <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltro()">
+              <i class="bi bi-x-circle me-2"></i>Ver todas
+            </button>
+          </div>
+        }
+      </form>
+    </div>
+  </div>
+
+  <!-- Tarjeta resumen del cliente (si está filtrado) -->
+  @if (modo() === 'por-cliente' && clienteActivo()) {
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <span class="stat-label">Cliente</span>
+          <span class="stat-value small">{{ clienteActivo()!.nombres }} {{ clienteActivo()!.apellidos }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <span class="stat-label">DNI</span>
+          <span class="stat-value">{{ clienteActivo()!.dni }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <span class="stat-label">Total de compras</span>
+          <span class="stat-value">{{ cantidadVentas() }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card highlight">
+          <span class="stat-label">Total gastado</span>
+          <span class="stat-value">S/. {{ totalGastado() | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Tabla de ventas -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+
+      @if (cargando()) {
+        <div class="text-center py-5">
+          <span class="spinner-border text-primary"></span>
+          <p class="text-muted small mt-2 mb-0">Cargando ventas...</p>
+        </div>
+      } @else if (ventas().length === 0) {
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-inbox display-3 d-block mb-3 opacity-25"></i>
+          <p class="fw-semibold mb-0">No hay ventas registradas</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">#</th>
+                <th>Fecha</th>
+                @if (modo() === 'todas') {
+                  <th>Cliente</th>
+                }
+                <th>Método de pago</th>
+                <th class="text-center">Productos</th>
+                <th class="text-end">Total</th>
+                <th class="pe-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (venta of ventas(); track venta.id) {
+                <tr>
+                  <td class="ps-3 fw-semibold">#{{ venta.id }}</td>
+                  <td>{{ venta.fechaVenta | date:'dd/MM/yyyy HH:mm' }}</td>
+                  @if (modo() === 'todas') {
+                    <td>{{ venta.nombreCliente }}</td>
+                  }
+                  <td>
+                    <span class="badge bg-light text-dark border">
+                      {{ venta.metodoPago }}
+                    </span>
+                  </td>
+                  <td class="text-center">{{ venta.detalles.length }}</td>
+                  <td class="text-end fw-semibold text-primary">
+                    S/. {{ venta.total | number:'1.2-2' }}
+                  </td>
+                  <td class="pe-3 text-center">
+                    <a [routerLink]="['/ventas/detalle', venta.id]"
+                       class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,73 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container-fluid px-4">
+
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" routerLink="/home">
+      <i class="bi bi-bag-check-fill text-primary"></i>
+      <span>SistemaVentas</span>
+    </a>
+
+    <!-- Toggler móvil -->
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#mainNav"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Menú dinámico + usuario -->
+    <div class="collapse navbar-collapse" id="mainNav">
+
+      <!-- Navegación izquierda (menú) -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        @for (item of visibleMenuItems(); track item.route) {
+          <li class="nav-item">
+            <a class="nav-link d-flex align-items-center gap-1"
+               [routerLink]="item.route"
+               routerLinkActive="active"
+            >
+              <i class="bi" [ngClass]="item.icon"></i>
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <!-- Usuario logueado -->
+      @if (isLogged()) {
+        <div class="d-flex align-items-center gap-3">
+
+          <!-- Nombre + Rol -->
+          <div class="d-none d-lg-block text-end">
+            <div class="text-white fw-semibold lh-1" style="font-size: 0.85rem;">
+              {{ nombreCompleto() }}
+            </div>
+            <div class="mt-1 lh-1">
+              <span class="badge bg-primary" style="font-size: 0.68rem;">
+                {{ rolNombre() }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Avatar -->
+          <div class="avatar-circle">
+            <i class="bi bi-person-fill"></i>
+          </div>
+
+          <!-- Botón cerrar sesión -->
+          <button
+            class="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+            (click)="onLogout()"
+          >
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="d-none d-md-inline">Salir</span>
+          </button>
+
+        </div>
+      }
+
+    </div>
+  </div>
+</nav>

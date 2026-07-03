@@ -1,0 +1,152 @@
+<div class="container-fluid py-4">
+  <h2 class="mb-4 fw-bold text-primary">
+    <i class="bi bi-bar-chart-fill me-2"></i>Reportes y Estadísticas
+  </h2>
+
+  <!-- Tarjetas resumen hoy -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 bg-gradient-primary text-white">
+        <div class="card-body">
+          <h6 class="card-title text-uppercase small fw-light">Ingresos Hoy</h6>
+          <h3 class="mb-0 fw-bold">S/. {{ (resumenHoy()?.totalIngresos ?? 0) | number:'1.2-2' }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 bg-gradient-success text-white">
+        <div class="card-body">
+          <h6 class="card-title text-uppercase small fw-light">Ventas Hoy</h6>
+          <h3 class="mb-0 fw-bold">{{ resumenHoy()?.cantidadVentas ?? 0 }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ventas por método de pago -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="bi bi-credit-card me-2"></i>Ventas por Método de Pago
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Método</th><th class="text-center">Cantidad</th><th class="text-end">Total</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of ventasPorMetodo()">
+              <td><span class="badge bg-secondary">{{ m[0] }}</span></td>
+              <td class="text-center">{{ m[1] }}</td>
+              <td class="text-end fw-semibold">S/. {{ m[2] | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="ventasPorMetodo().length === 0">
+              <td colspan="3" class="text-center text-muted">No hay datos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clientes con más compras -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="bi bi-trophy me-2"></i>Clientes con más compras
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Cliente</th><th class="text-center"># Ventas</th><th class="text-end">Total Ingresos</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of clientesTop()">
+              <td><strong>{{ c.nombreCliente }}</strong></td>
+              <td class="text-center">{{ c.totalVentas }}</td>
+              <td class="text-end fw-semibold">S/. {{ c.totalIngresos | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="clientesTop().length === 0">
+              <td colspan="3" class="text-center text-muted">No hay datos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Producto más vendido -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="bi bi-box-seam me-2"></i>Producto Más Vendido
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Producto</th><th class="text-center">Total Vendido</th><th class="text-end">Ingresos</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of productosTop()">
+              <td><strong>{{ p.nombreProducto }}</strong></td>
+              <td class="text-center">{{ p.totalVendido }}</td>
+              <td class="text-end fw-semibold">S/. {{ p.ingresos | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="productosTop().length === 0">
+              <td colspan="3" class="text-center text-muted">No hay datos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Consultas personalizadas -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-light fw-semibold">
+      <i class="bi bi-funnel me-2"></i>Consultas personalizadas
+    </div>
+    <div class="card-body">
+      <form [formGroup]="formFiltros" class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+          <label class="form-label small">Inicio</label>
+          <input type="date" formControlName="inicio" class="form-control">
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label small">Fin</label>
+          <input type="date" formControlName="fin" class="form-control">
+        </div>
+        <div class="col-12 col-md-3">
+          <button class="btn btn-primary w-100" (click)="consultarIngresosPorFecha()">
+            <i class="bi bi-calendar-event me-1"></i>Ingresos por fecha
+          </button>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label small">Vendedor</label>
+          <select formControlName="idVendedor" class="form-select">
+            <option [value]="null" disabled selected>Seleccionar</option>
+            <option *ngFor="let v of vendedores()" [value]="v.id">
+              {{ v.nombres }} {{ v.apellidos }}
+            </option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3">
+          <button class="btn btn-secondary w-100" (click)="consultarIngresosPorVendedor()">
+            <i class="bi bi-person me-1"></i>Ingresos vendedor
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-4">
+        <div *ngIf="ingresosFecha() !== null" class="alert alert-info d-flex justify-content-between align-items-center">
+          <span><strong>Ingresos en el rango:</strong></span>
+          <span class="fw-bold fs-5">S/. {{ ingresosFecha() | number:'1.2-2' }}</span>
+        </div>
+        <div *ngIf="ingresosVendedor() !== null" class="alert alert-success d-flex justify-content-between align-items-center">
+          <span><strong>Ingresos del vendedor:</strong></span>
+          <span class="fw-bold fs-5">S/. {{ ingresosVendedor() | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

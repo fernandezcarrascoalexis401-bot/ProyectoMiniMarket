@@ -1,0 +1,336 @@
+<div class="page-wrapper">
+  <!-- Encabezado -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Productos</h2>
+      <p class="page-subtitle">Gestión del catálogo de productos</p>
+    </div>
+    <button class="btn btn-primary btn-sm px-4" (click)="abrirModalNuevo()">
+      <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card card-custom mb-4">
+    <div class="card-body py-3 d-flex flex-wrap gap-3 align-items-center">
+      <div class="input-group input-group-sm" style="max-width: 320px">
+        <span class="input-group-text bg-white border-end-0">
+          <i class="bi bi-search text-secondary"></i>
+        </span>
+        <input
+          type="text"
+          class="form-control border-start-0 ps-0"
+          placeholder="Nombre, código, categoría..."
+          [value]="busqueda()"
+          (input)="setBusqueda($event)"
+        />
+      </div>
+
+      <div class="form-check form-switch mb-0">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="soloActivos"
+          [checked]="soloActivos()"
+          (change)="toggleSoloActivos()"
+        />
+        <label class="form-check-label small text-secondary" for="soloActivos">
+          Solo activos
+        </label>
+      </div>
+
+      <span class="badge bg-light text-secondary border ms-auto small">
+        {{ productosFiltrados.length }} resultado(s)
+      </span>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card card-custom">
+    <div class="card-body p-0">
+      @if (cargando()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary spinner-border-sm"></div>
+          <p class="text-secondary mt-2 small">Cargando productos...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-head">
+              <tr>
+                <th class="ps-4" style="width: 60px"></th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Código</th>
+                <th>P. Compra</th>
+                <th>P. Venta</th>
+                <th class="text-center">Estado</th>
+                <th class="text-end pe-4">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (productosFiltrados.length === 0) {
+                <tr>
+                  <td colspan="8" class="text-center py-5 text-secondary small">
+                    No se encontraron productos.
+                  </td>
+                </tr>
+              }
+              @for (p of productosFiltrados; track p.id) {
+                <tr>
+                  <td class="ps-4">
+                    <div class="img-thumb">
+                      @if (p.urlImagen) {
+                        <img
+                          [src]="p.urlImagen"
+                          [alt]="p.nombre"
+                          class="thumb-img"
+                        />
+                      } @else {
+                        <div class="thumb-placeholder">
+                          <i class="bi bi-image text-secondary"></i>
+                        </div>
+                      }
+                    </div>
+                  </td>
+                  <td class="fw-medium">{{ p.nombre }}</td>
+                  <td>
+                    <span class="badge-categoria">
+                      {{ p.categoria?.nombre || "—" }}
+                    </span>
+                  </td>
+                  <td class="text-secondary small font-monospace">
+                    {{ p.codigoBarras }}
+                  </td>
+                  <td class="text-secondary small">
+                    S/ {{ p.precioCompra | number: "1.2-2" }}
+                  </td>
+                  <td class="fw-semibold text-success">
+                    S/ {{ p.precioVenta | number: "1.2-2" }}
+                  </td>
+                  <td class="text-center">
+                    <button
+                      class="badge-estado"
+                      [class.activo]="p.activo"
+                      [class.inactivo]="!p.activo"
+                      (click)="cambiarEstado(p)"
+                      title="Click para cambiar estado"
+                    >
+                      {{ p.activo ? "Activo" : "Inactivo" }}
+                    </button>
+                  </td>
+                  <td class="text-end pe-4">
+                    <button
+                      class="btn btn-sm btn-outline-secondary me-2"
+                      (click)="abrirModalEditar(p)"
+                      title="Editar"
+                    >
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="eliminar(p)"
+                      title="Eliminar"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- ─── Modal Producto ──────────────────────────────── -->
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal-box modal-lg-box" (click)="$event.stopPropagation()">
+      <div class="modal-box-header">
+        <h5 class="modal-box-title">
+          {{ editando() ? "Editar Producto" : "Nuevo Producto" }}
+        </h5>
+        <button class="btn-close-custom" (click)="cerrarModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="modal-box-body">
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <div class="row g-3">
+            <!-- Nombre -->
+            <div class="col-12">
+              <label class="form-label-custom"
+                >Nombre <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control form-control-custom"
+                [class.is-invalid]="invalido('nombre')"
+                formControlName="nombre"
+                placeholder="Nombre del producto"
+              />
+              @if (errores("nombre", "required")) {
+                <div class="invalid-feedback">El nombre es requerido.</div>
+              }
+              @if (errores("nombre", "minlength")) {
+                <div class="invalid-feedback">Mínimo 2 caracteres.</div>
+              }
+              @if (errores("nombre", "maxlength")) {
+                <div class="invalid-feedback">Máximo 120 caracteres.</div>
+              }
+            </div>
+
+            <!-- Categoría -->
+            <div class="col-12">
+              <label class="form-label-custom"
+                >Categoría <span class="text-danger">*</span></label
+              >
+              <select
+                class="form-select form-control-custom"
+                [class.is-invalid]="invalido('idCategoria')"
+                formControlName="idCategoria"
+              >
+                <option [ngValue]="null">Seleccionar categoría...</option>
+                @for (cat of categorias(); track cat.id) {
+                  <option [ngValue]="cat.id">{{ cat.nombre }}</option>
+                }
+              </select>
+              @if (errores("idCategoria", "required")) {
+                <div class="invalid-feedback">Selecciona una categoría.</div>
+              }
+            </div>
+
+            <!-- Precio Compra -->
+            <div class="col-6">
+              <label class="form-label-custom"
+                >Precio Compra <span class="text-danger">*</span></label
+              >
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">S/</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  class="form-control form-control-custom"
+                  [class.is-invalid]="invalido('precioCompra')"
+                  formControlName="precioCompra"
+                  placeholder="0.00"
+                />
+              </div>
+              @if (invalido("precioCompra")) {
+                <div
+                  class="text-danger"
+                  style="font-size: 0.75rem; margin-top: 0.25rem"
+                >
+                  @if (errores("precioCompra", "required")) {
+                    Requerido.
+                  }
+                  @if (errores("precioCompra", "min")) {
+                    Debe ser mayor o igual a 0.
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Precio Venta -->
+            <div class="col-6">
+              <label class="form-label-custom"
+                >Precio Venta <span class="text-danger">*</span></label
+              >
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">S/</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  class="form-control form-control-custom"
+                  [class.is-invalid]="invalido('precioVenta')"
+                  formControlName="precioVenta"
+                  placeholder="0.00"
+                />
+              </div>
+              @if (invalido("precioVenta")) {
+                <div
+                  class="text-danger"
+                  style="font-size: 0.75rem; margin-top: 0.25rem"
+                >
+                  @if (errores("precioVenta", "required")) {
+                    Requerido.
+                  }
+                  @if (errores("precioVenta", "min")) {
+                    Debe ser mayor o igual a 0.
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- URL Imagen -->
+            <div class="col-12">
+              <label class="form-label-custom"
+                >URL de Imagen <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control form-control-custom"
+                [class.is-invalid]="invalido('urlImagen')"
+                formControlName="urlImagen"
+                placeholder="https://..."
+              />
+              @if (errores("urlImagen", "required")) {
+                <div class="invalid-feedback">
+                  La URL de imagen es requerida.
+                </div>
+              }
+            </div>
+
+            <!-- Preview imagen -->
+            @if (previewUrl()) {
+              <div class="col-12">
+                <div class="img-preview-box">
+                  <img [src]="previewUrl()" alt="Preview" class="img-preview" />
+                  <span class="small text-secondary ms-3">Vista previa</span>
+                </div>
+              </div>
+            }
+
+            <!-- Estado -->
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="activoCheck"
+                  formControlName="activo"
+                />
+                <label
+                  class="form-check-label small text-secondary"
+                  for="activoCheck"
+                >
+                  Producto activo
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones -->
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary px-4"
+              (click)="cerrarModal()"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-sm btn-primary px-4">
+              {{ editando() ? "Actualizar" : "Guardar" }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

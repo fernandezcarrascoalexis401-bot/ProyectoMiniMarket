@@ -1,0 +1,184 @@
+<!-- src/app/pages/ventas/nueva-venta/nueva-venta.component.html -->
+<div class="p-6 max-w-4xl mx-auto space-y-6">
+
+  <h1 class="text-2xl font-bold text-gray-800">Nueva Venta</h1>
+
+  <!-- Alerta de éxito -->
+  @if (ventaExitosa) {
+    <div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded">
+      ✅ Venta registrada correctamente.
+    </div>
+  }
+
+  <!-- ── Sección Cliente ────────────────────────────────────────── -->
+  <div class="bg-white rounded-xl shadow p-5 space-y-3">
+    <h2 class="text-lg font-semibold text-gray-700">1. Cliente</h2>
+
+    @if (!clienteEncontrado) {
+      <div class="flex gap-2">
+        <input
+          [(ngModel)]="dni"
+          (keyup.enter)="buscarCliente()"
+          type="text"
+          maxlength="8"
+          placeholder="Ingresa el DNI del cliente"
+          class="border rounded-lg px-3 py-2 flex-1 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        />
+        <button
+          (click)="buscarCliente()"
+          [disabled]="buscandoCliente"
+          class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+        >
+          {{ buscandoCliente ? 'Buscando...' : 'Buscar' }}
+        </button>
+      </div>
+
+      @if (clienteError) {
+        <p class="text-red-500 text-sm">{{ clienteError }}</p>
+      }
+    } @else {
+      <!-- Cliente encontrado -->
+      <div class="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+        <div>
+          <p class="font-semibold text-blue-800">
+            {{ clienteEncontrado.nombres }} {{ clienteEncontrado.apellidos }}
+          </p>
+          <p class="text-sm text-blue-600">DNI: {{ clienteEncontrado.dni }} | {{ clienteEncontrado.correo }}</p>
+        </div>
+        <button (click)="limpiarCliente()" class="text-red-500 hover:text-red-700 text-sm">
+          Cambiar
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- ── Sección Productos ──────────────────────────────────────── -->
+  <div class="bg-white rounded-xl shadow p-5 space-y-3">
+    <h2 class="text-lg font-semibold text-gray-700">2. Productos</h2>
+
+    <div class="flex gap-2">
+      <input
+        [(ngModel)]="busquedaProducto"
+        (keyup.enter)="buscarProducto()"
+        type="text"
+        placeholder="Buscar producto por nombre..."
+        class="border rounded-lg px-3 py-2 flex-1 focus:outline-none focus:ring-2 focus:ring-blue-400"
+      />
+      <button
+        (click)="buscarProducto()"
+        [disabled]="buscandoProducto"
+        class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50"
+      >
+        {{ buscandoProducto ? 'Buscando...' : 'Buscar' }}
+      </button>
+    </div>
+
+    <!-- Resultados de búsqueda -->
+    @if (productosResultado.length > 0) {
+      <ul class="border rounded-lg divide-y max-h-48 overflow-y-auto">
+        @for (p of productosResultado; track p.id) {
+          <li
+            (click)="agregarAlCarrito(p)"
+            class="px-4 py-2 hover:bg-green-50 cursor-pointer flex justify-between items-center"
+          >
+            <span class="font-medium">{{ p.nombre }}</span>
+            <span class="text-green-700 font-semibold">S/ {{ p.precioVenta | number:'1.2-2' }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <!-- ── Carrito ────────────────────────────────────────────────── -->
+  @if (carrito.length > 0) {
+    <div class="bg-white rounded-xl shadow p-5 space-y-3">
+      <h2 class="text-lg font-semibold text-gray-700">3. Carrito</h2>
+
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b text-gray-500">
+            <th class="pb-2">Producto</th>
+            <th class="pb-2 text-center">Cantidad</th>
+            <th class="pb-2 text-right">P. Unit.</th>
+            <th class="pb-2 text-right">Subtotal</th>
+            <th class="pb-2"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of carrito; track item.producto.id) {
+            <tr class="border-b">
+              <td class="py-2">{{ item.producto.nombre }}</td>
+              <td class="py-2 text-center">
+                <input
+                  type="number"
+                  [value]="item.cantidad"
+                  (change)="actualizarCantidad(item, +$any($event.target).value)"
+                  min="1"
+                  class="w-16 border rounded text-center px-1 py-0.5"
+                />
+              </td>
+              <td class="py-2 text-right">S/ {{ item.precioUnitario | number:'1.2-2' }}</td>
+              <td class="py-2 text-right font-medium">S/ {{ item.subtotal | number:'1.2-2' }}</td>
+              <td class="py-2 text-right">
+                <button (click)="quitarDelCarrito(item)" class="text-red-400 hover:text-red-600">✕</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="pt-3 text-right font-bold text-gray-700">TOTAL:</td>
+            <td class="pt-3 text-right font-bold text-lg text-blue-700">
+              S/ {{ total | number:'1.2-2' }}
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  }
+
+  <!-- ── Pago ───────────────────────────────────────────────────── -->
+  <div class="bg-white rounded-xl shadow p-5 space-y-3">
+    <h2 class="text-lg font-semibold text-gray-700">4. Pago</h2>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Método de pago</label>
+        <select
+          [(ngModel)]="metodoPago"
+          class="border rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-400"
+        >
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="TARJETA">Tarjeta</option>
+          <option value="YAPE">Yape</option>
+          <option value="PLIN">Plin</option>
+          <option value="TRANSFERENCIA">Transferencia</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Código de validación (opcional)</label>
+        <input
+          [(ngModel)]="codigoValidacion"
+          type="text"
+          placeholder="N° operación, voucher, etc."
+          class="border rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-400"
+        />
+      </div>
+    </div>
+
+    @if (ventaError) {
+      <p class="text-red-500 text-sm">{{ ventaError }}</p>
+    }
+
+    <button
+      (click)="registrarVenta()"
+      [disabled]="guardando || carrito.length === 0 || !clienteEncontrado"
+      class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold text-lg hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+    >
+      {{ guardando ? 'Registrando...' : '✅ Registrar Venta' }}
+    </button>
+  </div>
+
+</div>

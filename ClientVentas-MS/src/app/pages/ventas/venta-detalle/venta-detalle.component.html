@@ -1,0 +1,114 @@
+<div class="detalle-page">
+
+  @if (cargando()) {
+    <div class="text-center py-5">
+      <span class="spinner-border text-primary"></span>
+    </div>
+  } @else if (error() || !venta()) {
+    <div class="text-center py-5">
+      <i class="bi bi-exclamation-triangle display-4 text-danger d-block mb-3"></i>
+      <p class="fw-semibold">No se pudo encontrar la venta.</p>
+      <a routerLink="/ventas/historial" class="btn btn-primary">Volver al historial</a>
+    </div>
+  } @else {
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-1">Venta #{{ venta()!.id }}</h4>
+        <p class="text-muted small mb-0">
+          {{ venta()!.fechaVenta | date:'dd/MM/yyyy HH:mm' }}
+        </p>
+      </div>
+      <a routerLink="/ventas/historial" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Volver
+      </a>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Info general -->
+      <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <h6 class="fw-semibold mb-3">Información general</h6>
+
+            <div class="info-row">
+              <span class="label">Cliente</span>
+              <span class="value">{{ venta()!.nombreCliente }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Vendedor (ID)</span>
+              <span class="value">{{ venta()!.idUsuarioVendedor }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Método de pago</span>
+              <span class="badge bg-light text-dark border">{{ venta()!.metodoPago }}</span>
+            </div>
+            @if (venta()!.codigoValidacion) {
+              <div class="info-row">
+                <span class="label">Código validación</span>
+                <span class="value">{{ venta()!.codigoValidacion }}</span>
+              </div>
+            }
+
+            <hr>
+
+            <div class="info-row">
+              <span class="label fw-semibold">Total venta</span>
+              <span class="value fw-bold text-primary fs-5">
+                S/. {{ venta()!.total | number:'1.2-2' }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="label">Ganancia estimada</span>
+              <span class="value text-success fw-semibold">
+                S/. {{ gananciaTotal() | number:'1.2-2' }}
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalle de productos -->
+      <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold border-bottom">
+            <i class="bi bi-list-ul me-2 text-primary"></i>
+            Productos ({{ venta()!.detalles.length }})
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">Producto</th>
+                    <th class="text-center">Cant.</th>
+                    <th class="text-end">Precio unit.</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end pe-3">Ganancia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (d of venta()!.detalles; track d.id) {
+                    <tr>
+                      <td class="ps-3 fw-medium">{{ d.nombreProducto }}</td>
+                      <td class="text-center">{{ d.cantidad }}</td>
+                      <td class="text-end">S/. {{ d.precioUnitario | number:'1.2-2' }}</td>
+                      <td class="text-end fw-semibold">S/. {{ d.subtotal | number:'1.2-2' }}</td>
+                      <td class="text-end text-success pe-3">
+                        S/. {{ d.ganancia | number:'1.2-2' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

@@ -1,0 +1,31 @@
+<div class="yape-container">
+  <div class="yape-card">
+    <!-- Logo / Header -->
+    <div class="yape-header">
+      <div class="yape-icon">🟣</div>
+      <h2>Yape</h2>
+    </div>
+
+    <!-- Información del vendedor -->
+    <div class="yape-info">
+      <p class="label">Pago a</p>
+      <p class="vendedor">{{ nombreVendedor }}</p>
+      <p class="numero">{{ numeroYape }}</p>
+    </div>
+
+    <hr class="yape-divider">
+
+    <!-- Monto -->
+    <div class="yape-monto">
+      <p class="label">Monto</p>
+      <p class="monto">S/. {{ monto | number:'1.2-2' }}</p>
+    </div>
+
+    <hr class="yape-divider">
+
+    <!-- Botón Pagar -->
+    <button class="yape-btn-pagar" (click)="realizarPago()">
+      <span class="yape-btn-icon">🟣</span> PAGAR
+    </button>
+  </div>
+</div>

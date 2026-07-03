@@ -1,0 +1,32 @@
+<div class="venta-layout">
+
+  <!-- ── Header minimalista, solo para el cajero ──────────────────────────── -->
+  <header class="venta-header">
+    <div class="venta-header__brand">
+      <i class="bi bi-cart-check-fill"></i>
+      <span>Punto de Venta</span>
+    </div>
+
+    <div class="venta-header__user">
+      <div class="user-info text-end d-none d-sm-block">
+        <div class="user-name">{{ authService.nombreCompleto() }}</div>
+        <div class="user-role">Vendedor</div>
+      </div>
+
+      <div class="avatar-circle">
+        <i class="bi bi-person-fill"></i>
+      </div>
+
+      <button class="btn-logout" (click)="onLogout()" title="Cerrar sesión">
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="d-none d-md-inline">Salir</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Contenido: aquí solo carga el registro de venta ──────────────────── -->
+  <main class="venta-main">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

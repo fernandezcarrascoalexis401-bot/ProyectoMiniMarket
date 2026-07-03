@@ -1,0 +1,6 @@
+db:
+  url: jdbc:postgresql://localhost:5433/ventasmsmapped?currentSchema=venta_schema
+  username: serviceventas
+  password: ms123
+  maximum-pool-size: 5
+  connection-timeout: 20000

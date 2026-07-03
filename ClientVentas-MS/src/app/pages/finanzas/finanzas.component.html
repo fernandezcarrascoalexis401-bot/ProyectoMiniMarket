@@ -1,0 +1,232 @@
+<div class="container-fluid py-4">
+
+  <!-- Encabezado -->
+  <h2 class="fw-bold text-success mb-4">
+    <i class="bi bi-currency-dollar me-2"></i>Finanzas y Ganancias
+  </h2>
+
+  <!-- Tarjetas resumen -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100" style="background:#198754">
+        <div class="card-body text-white">
+          <h6 class="card-title text-uppercase small fw-light">Total Ingresos</h6>
+          <h3 class="mb-0 fw-bold">S/. {{ totalIngresos() | number:'1.2-2' }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100" style="background:#0d6efd">
+        <div class="card-body text-white">
+          <h6 class="card-title text-uppercase small fw-light">Total Ganancias</h6>
+          <h3 class="mb-0 fw-bold">S/. {{ totalGanancias() | number:'1.2-2' }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 bg-secondary">
+        <div class="card-body text-white">
+          <h6 class="card-title text-uppercase small fw-light">Cantidad de Ventas</h6>
+          <h3 class="mb-0 fw-bold">{{ cantidadVentas() }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 bg-dark">
+        <div class="card-body text-white">
+          <h6 class="card-title text-uppercase small fw-light">Margen Promedio</h6>
+          <h3 class="mb-0 fw-bold">
+            {{ totalIngresos() > 0 ? (totalGanancias() / totalIngresos() * 100) : 0 | number:'1.1-1' }}%
+          </h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtro por fecha -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="bi bi-funnel me-2"></i>Filtrar por rango de fecha
+    </div>
+    <div class="card-body">
+      <form [formGroup]="formFecha" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label small">Fecha inicio</label>
+          <input type="date" formControlName="inicio" class="form-control">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small">Fecha fin</label>
+          <input type="date" formControlName="fin" class="form-control">
+        </div>
+        <div class="col-6 col-md-2">
+          <button class="btn btn-success w-100" type="button" (click)="filtrarPorFecha()">
+            <i class="bi bi-search me-1"></i>Filtrar
+          </button>
+        </div>
+        <div class="col-6 col-md-2">
+          <button class="btn btn-outline-secondary w-100" type="button" (click)="limpiarFiltro()">
+            <i class="bi bi-x-circle me-1"></i>Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabla de ventas con ganancias -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-light fw-semibold">
+      <i class="bi bi-table me-2"></i>Detalle de Ventas con Ganancias
+    </div>
+    <div class="card-body p-0">
+      @if (cargando()) {
+        <div class="text-center py-5 text-muted">
+          <div class="spinner-border text-success" role="status"></div>
+          <p class="mt-2">Cargando ventas...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID Venta</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Método Pago</th>
+                <th class="text-end">Total Venta</th>
+                <th class="text-end">Ganancia</th>
+                <th class="text-center">Margen %</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of ventas(); track v.id) {
+                <tr>
+                  <td class="text-muted small">#{{ v.id }}</td>
+                  <td>{{ v.nombreCliente }}</td>
+                  <td class="text-muted small">{{ v.fechaVenta | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    <span class="badge bg-secondary">{{ v.metodoPago }}</span>
+                  </td>
+                  <td class="text-end fw-semibold">S/. {{ v.total | number:'1.2-2' }}</td>
+                  <td class="text-end text-success fw-bold">
+                    S/. {{ gananciaVenta(v) | number:'1.2-2' }}
+                  </td>
+                  <td class="text-center">
+                    <span class="badge" [ngClass]="{
+                      'bg-success': margenGanancia(v) >= 30,
+                      'bg-warning': margenGanancia(v) >= 15 && margenGanancia(v) < 30,
+                      'bg-danger': margenGanancia(v) < 15
+                    }">
+                      {{ margenGanancia(v) | number:'1.1-1' }}%
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <button class="btn btn-sm btn-outline-success" (click)="verDetalle(v)">
+                      <i class="bi bi-eye me-1"></i>Ver Detalle
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" class="text-center text-muted py-4">No hay ventas registradas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Detalle de Venta ────────────────────────────────────────────── -->
+@if (ventaSeleccionada()) {
+  <div class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,.5)">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-receipt me-2"></i>
+            Detalle de Venta #{{ ventaSeleccionada()!.id }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarModal()"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Información general -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <dl class="row mb-0">
+                <dt class="col-5">Cliente</dt>
+                <dd class="col-7">{{ ventaSeleccionada()!.nombreCliente }}</dd>
+
+                <dt class="col-5">Fecha</dt>
+                <dd class="col-7">{{ ventaSeleccionada()!.fechaVenta | date:'dd/MM/yyyy HH:mm' }}</dd>
+              </dl>
+            </div>
+            <div class="col-md-6">
+              <dl class="row mb-0">
+                <dt class="col-5">Método Pago</dt>
+                <dd class="col-7">
+                  <span class="badge bg-secondary">{{ ventaSeleccionada()!.metodoPago }}</span>
+                </dd>
+
+                <dt class="col-5">Código Valid.</dt>
+                <dd class="col-7 text-muted small">{{ ventaSeleccionada()!.codigoValidacion || '—' }}</dd>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Tabla de productos -->
+          <h6 class="fw-semibold mb-2">Productos vendidos</h6>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th class="text-center">Cant.</th>
+                  <th class="text-end">P. Unit.</th>
+                  <th class="text-end">Subtotal</th>
+                  <th class="text-end">Ganancia</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of ventaSeleccionada()!.detalles; track d.id) {
+                  <tr>
+                    <td>{{ d.nombreProducto }}</td>
+                    <td class="text-center">{{ d.cantidad }}</td>
+                    <td class="text-end">S/. {{ d.precioUnitario | number:'1.2-2' }}</td>
+                    <td class="text-end fw-semibold">S/. {{ d.subtotal | number:'1.2-2' }}</td>
+                    <td class="text-end text-success fw-bold">
+                      S/. {{ d.ganancia | number:'1.2-2' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot class="table-light">
+                <tr>
+                  <th colspan="3" class="text-end">TOTAL VENTA</th>
+                  <th class="text-end">S/. {{ ventaSeleccionada()!.total | number:'1.2-2' }}</th>
+                  <th class="text-end text-success">
+                    S/. {{ gananciaVenta(ventaSeleccionada()!) | number:'1.2-2' }}
+                  </th>
+                </tr>
+                <tr class="bg-success bg-opacity-10">
+                  <th colspan="3" class="text-end">MARGEN DE GANANCIA</th>
+                  <th colspan="2" class="text-center">
+                    <span class="badge bg-success fs-6">
+                      {{ margenGanancia(ventaSeleccionada()!) | number:'1.1-1' }}%
+                    </span>
+                  </th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="cerrarModal()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

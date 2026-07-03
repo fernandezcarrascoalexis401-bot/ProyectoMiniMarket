@@ -1,0 +1,459 @@
+<div class="ventas-page">
+  <!-- ── Encabezado ────────────────────────────────────────────────────────── -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-cart-check-fill text-primary me-2"></i>Nueva venta
+      </h4>
+      <p class="text-muted small mb-0">
+        Selecciona productos del catálogo o escanea su código de barras
+      </p>
+    </div>
+    <a routerLink="/punto-venta/historial" class="btn btn-outline-secondary">
+      <i class="bi bi-clock-history me-2"></i>Ver historial
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <!-- ── COLUMNA IZQUIERDA: Catálogo + búsqueda ───────────────────────────── -->
+    <div class="col-12 col-lg-5">
+      <!-- Código de barras -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold border-bottom">
+          <i class="bi bi-upc-scan me-2 text-primary"></i>Código de barras
+        </div>
+        <div class="card-body">
+          <form [formGroup]="formBusqueda" (ngSubmit)="buscarProducto()">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-upc-scan text-secondary"></i>
+              </span>
+              <input
+                type="text"
+                formControlName="codigoBarras"
+                class="form-control"
+                placeholder="Escanea o ingresa el código"
+              />
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="buscandoProducto() || formBusqueda.invalid"
+              >
+                @if (buscandoProducto()) {
+                  <span class="spinner-border spinner-border-sm"></span>
+                } @else {
+                  <i class="bi bi-search"></i>
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Catálogo de productos -->
+      <div class="card border-0 shadow-sm catalogo-card">
+        <div
+          class="card-header bg-white fw-semibold border-bottom d-flex align-items-center justify-content-between"
+        >
+          <span
+            ><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Catálogo</span
+          >
+          <span class="badge bg-light text-dark border">
+            {{ catalogoFiltrado().length }}
+          </span>
+        </div>
+
+        <div class="card-body pb-2">
+          <div class="input-group input-group-sm mb-3">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-search text-secondary"></i>
+            </span>
+            <input
+              #txtFiltro
+              type="text"
+              class="form-control"
+              [value]="filtroNombre()"
+              (input)="setFiltroNombre(txtFiltro.value)"
+            />
+          </div>
+        </div>
+
+        <div class="card-body p-0 catalogo-scroll">
+          @if (cargandoCatalogo()) {
+            <div class="text-center py-4">
+              <span
+                class="spinner-border spinner-border-sm text-primary"
+              ></span>
+              <p class="text-muted small mt-2 mb-0">Cargando catálogo...</p>
+            </div>
+          } @else if (catalogoFiltrado().length === 0) {
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>
+              <p class="small mb-0">Sin resultados</p>
+            </div>
+          } @else {
+            <div class="catalogo-list">
+              @for (p of catalogoFiltrado(); track p.id) {
+                <button
+                  type="button"
+                  class="catalogo-item"
+                  [class.sin-stock]="p.stockDisponible <= 0"
+                  (click)="agregarDesdeCatalogo(p)"
+                >
+                  <div class="catalogo-item__img">
+                    @if (p.urlImagen) {
+                      <img [src]="p.urlImagen" [alt]="p.nombre" />
+                    } @else {
+                      <i class="bi bi-box-seam text-secondary"></i>
+                    }
+                  </div>
+                  <div class="catalogo-item__info">
+                    <span class="catalogo-item__nombre">{{ p.nombre }}</span>
+                    <span class="catalogo-item__meta">
+                      S/. {{ p.precioVenta | number: "1.2-2" }}
+                      ·
+                      <span [class.text-danger]="p.stockDisponible <= 0">
+                        Stock: {{ p.stockDisponible }}
+                      </span>
+                    </span>
+                  </div>
+                  <i class="bi bi-plus-circle-fill catalogo-item__add"></i>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COLUMNA DERECHA: Carrito + cliente + pago ─────────────────────────── -->
+    <div class="col-12 col-lg-7">
+      <!-- Carrito -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div
+          class="card-header bg-white border-bottom d-flex align-items-center justify-content-between"
+        >
+          <span class="fw-semibold">
+            <i class="bi bi-cart3 me-2 text-primary"></i>Carrito
+            <span class="badge bg-primary ms-2">{{ totalItems() }}</span>
+          </span>
+          @if (carrito().length > 0) {
+            <button
+              class="btn btn-outline-danger btn-sm"
+              (click)="limpiarCarrito()"
+            >
+              <i class="bi bi-trash me-1"></i>Limpiar todo
+            </button>
+          }
+        </div>
+
+        <div class="card-body p-0">
+          @if (carrito().length === 0) {
+            <div class="text-center py-5 text-muted">
+              <i class="bi bi-cart display-3 d-block mb-3 opacity-25"></i>
+              <p class="fw-semibold mb-1">Carrito vacío</p>
+              <p class="small">
+                Haz clic en un producto del catálogo para agregarlo
+              </p>
+            </div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">Producto</th>
+                    <th class="text-center" style="width: 140px">Cantidad</th>
+                    <th class="text-end">Precio unit.</th>
+                    <th class="text-end">Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (
+                    item of carrito();
+                    track item.idProducto;
+                    let i = $index
+                  ) {
+                    <tr>
+                      <td class="ps-3">
+                        <div class="fw-medium">{{ item.nombreProducto }}</div>
+                        <div class="text-muted small">
+                          Stock: {{ item.stockDisponible }}
+                        </div>
+                      </td>
+                      <td class="text-center">
+                        <div class="qty-control">
+                          <button
+                            class="btn btn-sm btn-outline-secondary"
+                            (click)="decrementarCantidad(i)"
+                          >
+                            <i class="bi bi-dash"></i>
+                          </button>
+                          <span class="qty-value">{{ item.cantidad }}</span>
+                          <button
+                            class="btn btn-sm btn-outline-secondary"
+                            (click)="incrementarCantidad(i)"
+                          >
+                            <i class="bi bi-plus"></i>
+                          </button>
+                        </div>
+                      </td>
+                      <td class="text-end">
+                        S/. {{ item.precioUnitario | number: "1.2-2" }}
+                      </td>
+                      <td class="text-end fw-semibold text-primary">
+                        S/. {{ item.subtotal | number: "1.2-2" }}
+                      </td>
+                      <td class="text-center pe-3">
+                        <button
+                          class="btn btn-sm btn-outline-danger"
+                          (click)="quitarDelCarrito(i)"
+                        >
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+
+        @if (carrito().length > 0) {
+          <div class="card-footer bg-white border-top">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <p class="text-muted small mb-0">
+                  {{ totalItems() }} producto(s)
+                </p>
+                <h4 class="fw-bold text-primary mb-0">
+                  S/. {{ total() | number: "1.2-2" }}
+                </h4>
+              </div>
+              <button
+                class="btn btn-success btn-lg fw-semibold px-4"
+                (click)="confirmarVenta()"
+                [disabled]="procesando()"
+              >
+                @if (procesando()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span
+                  >Procesando...
+                } @else {
+                  <i class="bi bi-check-circle me-2"></i>Confirmar venta
+                }
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Cliente + Método de pago en fila -->
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <!-- ─── TARJETA DE CLIENTE ACTUALIZADA ─── -->
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold border-bottom">
+              <i class="bi bi-person me-2 text-primary"></i>Cliente
+              <span class="badge bg-info ms-2">Opcional</span>
+            </div>
+            <div class="card-body">
+              @if (!clienteEncontrado()) {
+                <form [formGroup]="formCliente" (ngSubmit)="buscarCliente()">
+                  <div class="input-group mb-2">
+                    <span class="input-group-text bg-white border-end-0">
+                      <i class="bi bi-person text-secondary"></i>
+                    </span>
+                    <input
+                      type="text"
+                      formControlName="dni"
+                      class="form-control"
+                      placeholder="DNI (8 dígitos)"
+                      maxlength="8"
+                    />
+                    <button
+                      type="submit"
+                      class="btn btn-outline-primary"
+                      [disabled]="buscandoCliente()"
+                    >
+                      @if (buscandoCliente()) {
+                        <span class="spinner-border spinner-border-sm"></span>
+                      } @else {
+                        <i class="bi bi-search"></i>
+                      }
+                    </button>
+                  </div>
+                </form>
+                <!-- 🔽 BOTÓN AGREGAR CLIENTE 🔽 -->
+                <button
+                  class="btn btn-outline-success btn-sm w-100 mt-2"
+                  (click)="agregarClienteManual()"
+                >
+                  <i class="bi bi-person-plus me-1"></i> Agregar nuevo cliente
+                </button>
+                <div class="text-muted small mt-2">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Si no se agrega un cliente, se usará "Cliente General"
+                </div>
+              } @else {
+                <div
+                  class="cliente-card d-flex align-items-center justify-content-between"
+                >
+                  <div>
+                    <div class="fw-semibold small">
+                      {{ clienteEncontrado()!.nombres }}
+                      {{ clienteEncontrado()!.apellidos }}
+                    </div>
+                    <div class="text-muted small">
+                      DNI: {{ clienteEncontrado()!.dni }}
+                    </div>
+                  </div>
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="quitarCliente()"
+                    title="Quitar cliente"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold border-bottom">
+              <i class="bi bi-credit-card me-2 text-primary"></i>Método de pago
+            </div>
+            <div class="card-body">
+              <form [formGroup]="formVenta">
+                <select formControlName="metodoPago" class="form-select mb-2">
+                  <option value="EFECTIVO">💵 Efectivo</option>
+                  <option value="TARJETA">💳 Tarjeta</option>
+                  <option value="TRANSFERENCIA">🏦 Transferencia</option>
+                  <option value="YAPE">📱 Yape / Plin</option>
+                </select>
+
+                <div class="input-group">
+                  <span class="input-group-text bg-white border-end-0">
+                    <i class="bi bi-hash text-secondary"></i>
+                  </span>
+                  <input
+                    type="text"
+                    formControlName="codigoValidacion"
+                    class="form-control"
+                    placeholder="N° operación (opcional)"
+                  />
+                </div>
+
+                <!-- 🔽 BLOQUE YAPE CON QR DINÁMICO 🔽 -->
+                @if (metodoPagoSeleccionado() === "YAPE") {
+
+<div class="card border-0 bg-light mt-3">
+
+    <div class="card-body">
+
+        <div class="text-center">
+
+            <i class="bi bi-phone-fill text-primary fs-1"></i>
+
+            <h5 class="fw-bold mt-2">
+
+                Pago con Yape
+
+            </h5>
+
+            <p class="text-muted mb-3">
+
+                Escanee el QR desde la aplicación Yape
+
+            </p>
+
+        </div>
+
+        <div class="text-center">
+
+            <img
+                src="yape-qr.png.jpeg"
+                class="img-fluid rounded shadow"
+                style="max-width:220px"
+            >
+
+        </div>
+          
+        <div class="text-center mt-3">
+
+            <h6>
+
+                <i class="bi bi-person-circle"></i>
+
+                Alexis Medina
+
+            </h6>
+
+            <h6>
+
+                <i class="bi bi-telephone-fill"></i>
+
+                982 670 051
+
+            </h6>
+
+        </div>
+
+        <hr>
+
+        <div class="text-center">
+
+            <small class="text-muted">
+
+                Total a pagar
+
+            </small>
+
+            <h1 class="fw-bold text-success">
+
+                S/. {{ total() | number:'1.2-2' }}
+
+            </h1>
+
+        </div>
+
+        <div class="d-grid gap-2 mt-3">
+
+            <button
+                class="btn btn-outline-primary"
+                (click)="copiarMonto()">
+
+                <i class="bi bi-copy"></i>
+
+                Copiar monto
+
+            </button>
+
+            <button
+                class="btn btn-success btn-lg"
+                (click)="confirmarPagoYape()">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+                Ya pagó el cliente
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

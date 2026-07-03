@@ -1,0 +1,106 @@
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Reportar Producto Dañado</h2>
+      <p class="page-subtitle">Registra unidades dañadas y descuenta del stock automáticamente</p>
+    </div>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+
+      <div class="card card-custom danio-card">
+        <div class="card-body p-4">
+
+          <form [formGroup]="form" (ngSubmit)="guardar()">
+
+            <div class="mb-3">
+              <label class="form-label-custom">Producto <span class="text-danger">*</span></label>
+              <select
+                class="form-select form-control-custom"
+                [class.is-invalid]="invalido('idProducto')"
+                formControlName="idProducto">
+                <option [ngValue]="null">Seleccionar producto...</option>
+                @for (p of productos(); track p.id) {
+                  <option [ngValue]="p.id">{{ p.nombre }}</option>
+                }
+              </select>
+              @if (errores('idProducto', 'required')) {
+                <div class="invalid-feedback">Selecciona un producto.</div>
+              }
+            </div>
+
+            @if (cargandoStock()) {
+              <div class="stock-info stock-info-cargando">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Consultando stock disponible...
+              </div>
+            }
+
+            @if (!cargandoStock() && stockActual()) {
+              <div class="stock-info" [class.stock-info-bajo]="stockActual()!.cantidad <= 5">
+                <i class="bi bi-box-seam me-2"></i>
+                Stock disponible: <strong>{{ stockActual()!.cantidad }}</strong> unidad(es)
+              </div>
+            }
+
+            <div class="mb-3">
+              <label class="form-label-custom">Cantidad dañada <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                min="1"
+                class="form-control form-control-custom"
+                [class.is-invalid]="invalido('cantidad')"
+                formControlName="cantidad"
+                placeholder="0"
+              />
+              @if (errores('cantidad', 'required')) {
+                <div class="invalid-feedback">La cantidad es requerida.</div>
+              }
+              @if (errores('cantidad', 'min')) {
+                <div class="invalid-feedback">La cantidad debe ser mayor a 0.</div>
+              }
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label-custom">Descripción / Justificación <span class="text-danger">*</span></label>
+              <textarea
+                rows="4"
+                class="form-control form-control-custom"
+                [class.is-invalid]="invalido('justificacion')"
+                formControlName="justificacion"
+                placeholder="Describe qué ocurrió con el producto..."
+              ></textarea>
+              @if (errores('justificacion', 'required')) {
+                <div class="invalid-feedback">La justificación es requerida.</div>
+              }
+              @if (errores('justificacion', 'minlength')) {
+                <div class="invalid-feedback">Mínimo 5 caracteres.</div>
+              }
+              @if (errores('justificacion', 'maxlength')) {
+                <div class="invalid-feedback">Máximo 500 caracteres.</div>
+              }
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-danger fw-semibold py-2" [disabled]="guardando()">
+                @if (guardando()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Registrando...
+                } @else {
+                  <i class="bi bi-exclamation-octagon me-2"></i>
+                  Reportar producto dañado
+                }
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

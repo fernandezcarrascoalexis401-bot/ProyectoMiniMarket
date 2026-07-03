@@ -1,0 +1,329 @@
+<div class="page-wrapper">
+
+  <!-- ─── Encabezado ─────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Control de Stock</h2>
+      <p class="page-subtitle">Inventario y niveles de existencias</p>
+    </div>
+    <button class="btn btn-primary btn-sm px-4" (click)="abrirModalNuevo()">
+      <i class="bi bi-plus-lg me-1"></i> Registrar Stock
+    </button>
+  </div>
+
+  <!-- ─── KPIs ───────────────────────────────────────────────────────── -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-12 col-sm-4">
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-blue">
+          <i class="bi bi-boxes"></i>
+        </div>
+        <div>
+          <p class="kpi-label">Productos registrados</p>
+          <p class="kpi-value">{{ stockList().length }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-4">
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-green">
+          <i class="bi bi-stack"></i>
+        </div>
+        <div>
+          <p class="kpi-label">Unidades en total</p>
+          <p class="kpi-value">{{ totalUnidades() }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-4">
+      <div class="kpi-card" [class.kpi-card-alerta]="totalAlertas() > 0">
+        <div class="kpi-icon kpi-red">
+          <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <div>
+          <p class="kpi-label">Alertas de stock bajo</p>
+          <p class="kpi-value">{{ totalAlertas() }}</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── Filtros ────────────────────────────────────────────────────── -->
+  <div class="card card-custom mb-4">
+    <div class="card-body py-3">
+      <div class="d-flex flex-wrap gap-3 align-items-center">
+
+        <!-- Buscador -->
+        <div class="input-group input-group-sm" style="max-width:300px;">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-secondary"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control border-start-0 ps-0"
+            placeholder="Buscar producto, código..."
+            [value]="busqueda()"
+            (input)="setBusqueda($event)"
+          />
+        </div>
+
+        <!-- Umbral -->
+        <div class="d-flex align-items-center gap-2">
+          <label class="small text-secondary mb-0 text-nowrap">Umbral alerta:</label>
+          <input
+            type="number"
+            class="form-control form-control-sm"
+            style="width:70px;"
+            [value]="umbralAlerta()"
+            min="0"
+            (change)="setUmbral($event)"
+          />
+        </div>
+
+        <!-- Toggle alertas -->
+        <div class="form-check form-switch mb-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="soloAlertas"
+            [checked]="vistaAlertas()"
+            (change)="toggleAlertas()"
+          />
+          <label class="form-check-label small text-secondary" for="soloAlertas">
+            Solo alertas
+          </label>
+        </div>
+
+        <span class="badge bg-light text-secondary border ms-auto small">
+          {{ stockFiltrado().length }} resultado(s)
+        </span>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Tabla ──────────────────────────────────────────────────────── -->
+  <div class="card card-custom">
+    <div class="card-body p-0">
+
+      @if (cargando()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary spinner-border-sm"></div>
+          <p class="text-secondary mt-2 small">Cargando stock...</p>
+        </div>
+      } @else {
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-head">
+              <tr>
+                <th class="ps-4" style="width:56px;"></th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Código</th>
+                <th class="text-center">Cantidad</th>
+                <th class="text-center">Nivel</th>
+                <th class="text-center">Ajuste rápido</th>
+                <th>Actualizado</th>
+                <th class="text-end pe-4">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+
+              @if (stockFiltrado().length === 0) {
+                <tr>
+                  <td colspan="9" class="text-center py-5 text-secondary small">
+                    @if (vistaAlertas()) {
+                      <i class="bi bi-check-circle text-success fs-4 d-block mb-2"></i>
+                      No hay productos con stock bajo. ¡Todo bajo control!
+                    } @else {
+                      No se encontraron registros de stock.
+                    }
+                  </td>
+                </tr>
+              }
+
+              @for (s of stockFiltrado(); track s.id) {
+                <tr [class.row-alerta]="s.cantidad <= umbralAlerta() && s.cantidad > 0"
+                    [class.row-cero]="s.cantidad === 0">
+                  <td class="ps-4">
+                    <div class="img-thumb">
+                      @if (s.producto?.urlImagen) {
+                        <img [src]="s.producto.urlImagen"
+                             [alt]="s.producto.nombre"
+                             class="thumb-img" />
+                      } @else {
+                        <div class="thumb-placeholder">
+                          <i class="bi bi-image text-secondary"></i>
+                        </div>
+                      }
+                    </div>
+                  </td>
+
+                  <td class="fw-medium">{{ s.producto?.nombre ?? '—' }}</td>
+
+                  <td>
+                    <span class="badge-categoria">
+                      {{ s.producto.categoria?.nombre ?? '—' }}
+                    </span>
+                  </td>
+
+                  <td class="text-secondary small font-monospace">
+                    {{ s.producto.codigoBarras ?? '—' }}
+                  </td>
+
+                  <td class="text-center">
+                    <span class="cantidad-badge" [ngClass]="getNivelClase(s.cantidad)">
+                      {{ s.cantidad }}
+                    </span>
+                  </td>
+
+                  <td class="text-center">
+                    <span class="nivel-pill" [ngClass]="getNivelClase(s.cantidad)">
+                      {{ getNivelLabel(s.cantidad) }}
+                    </span>
+                  </td>
+
+                  <td class="text-center">
+                    <div class="ajuste-group">
+                      <button class="btn-ajuste btn-restar"
+                              (click)="ajustarCantidad(s, -1)"
+                              title="Restar 1">
+                        <i class="bi bi-dash"></i>
+                      </button>
+                      <button class="btn-ajuste btn-sumar"
+                              (click)="ajustarCantidad(s, 1)"
+                              title="Sumar 1">
+                        <i class="bi bi-plus"></i>
+                      </button>
+                      <button class="btn-ajuste btn-sumar10"
+                              (click)="ajustarCantidad(s, 10)"
+                              title="Sumar 10">
+                        +10
+                      </button>
+                    </div>
+                  </td>
+
+                  <td class="text-secondary small">
+                    {{ s.fechaActualizacion | date:'dd/MM/yy HH:mm' }}
+                  </td>
+
+                  <td class="text-end pe-4">
+                    <button
+                      class="btn btn-sm btn-outline-secondary me-2"
+                      (click)="abrirModalEditar(s)"
+                      title="Editar">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="eliminar(s)"
+                      title="Eliminar">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+
+            </tbody>
+          </table>
+        </div>
+
+      }
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── Modal Stock ─────────────────────────────────────────────────── -->
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+      <div class="modal-box-header">
+        <h5 class="modal-box-title">
+          {{ editando() ? 'Editar Stock' : 'Registrar Stock' }}
+        </h5>
+        <button class="btn-close-custom" (click)="cerrarModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="modal-box-body">
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+
+          <!-- Producto -->
+          <div class="mb-3">
+            <label class="form-label-custom">
+              Producto <span class="text-danger">*</span>
+            </label>
+            <select
+              class="form-select form-control-custom"
+              [class.is-invalid]="invalido('idProducto')"
+              formControlName="idProducto">
+              <option [ngValue]="null">Seleccionar producto...</option>
+              @for (p of productos(); track p.id) {
+                <option [ngValue]="p.id"
+                        [disabled]="!editando() && productoYaConStock(p.id)">
+                  {{ p.nombre }}
+                  @if (!editando() && productoYaConStock(p.id)) {
+                    (ya tiene stock)
+                  }
+                </option>
+              }
+            </select>
+            @if (errores('idProducto', 'required')) {
+              <div class="invalid-feedback">Selecciona un producto.</div>
+            }
+          </div>
+
+          <!-- Cantidad -->
+          <div class="mb-3">
+            <label class="form-label-custom">
+              Cantidad <span class="text-danger">*</span>
+            </label>
+            <input
+              type="number"
+              min="0"
+              class="form-control form-control-custom"
+              [class.is-invalid]="invalido('cantidad')"
+              formControlName="cantidad"
+              placeholder="0"
+            />
+            @if (errores('cantidad', 'required')) {
+              <div class="invalid-feedback">La cantidad es requerida.</div>
+            }
+            @if (errores('cantidad', 'min')) {
+              <div class="invalid-feedback">La cantidad no puede ser negativa.</div>
+            }
+          </div>
+
+          @if (!editando()) {
+            <p class="text-secondary small mt-1">
+              <i class="bi bi-info-circle me-1"></i>
+              Si el producto ya tiene stock registrado, se actualizará automáticamente.
+            </p>
+          }
+
+          <!-- Botones -->
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary px-4"
+                    (click)="cerrarModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-sm btn-primary px-4">
+              {{ editando() ? 'Actualizar' : 'Guardar' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+}

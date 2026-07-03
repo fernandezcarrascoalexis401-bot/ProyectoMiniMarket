@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: ms-auth
+
+  profiles:
+    default: default
+
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_HOST}"
+
+  datasource:
+    url: ${mysql-bd.url}
+    username: ${mysql-bd.username}
+    password: ${mysql-bd.password}
+    driver-class-name: ${mysql-bd.driver-class-name}
+
+    hikari:
+      maximum-pool-size: ${mysql-bd.maximum-pool-size}
+      connection-timeout: ${mysql-bd.connection-timeout}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+
+server:
+  servlet:
+    context-path: /ms-auth
+  port: 3030
+
+eureka:
+  instance:
+    instance-id: "${spring.application.name}:${random.value}"
+  client:
+    service-url:
+     # defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_URL}

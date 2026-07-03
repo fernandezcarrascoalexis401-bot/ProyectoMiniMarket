@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: ms-cliente
+
+  profiles:
+    default: default
+
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_HOST}"
+
+  datasource:
+    url: ${db.url}
+    username: ${db.username}
+    password: ${db.password}
+    hikari:
+      connection-timeout: ${db.connection-timeout}
+      maximum-pool-size: ${db.maximum-pool-size}
+    initialization: always
+
+  jpa:
+    show-sql: 'true'
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        default_schema: cliente_schema
+        format_sql: 'true'
+
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: DEBUG
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+
+server:
+  servlet:
+    context-path: /cliente
+  port: '8084'
+
+eureka:
+  instance:
+    instance-id: "${spring.application.name}:${random.value}"
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}

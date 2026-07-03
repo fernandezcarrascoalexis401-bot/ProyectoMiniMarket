@@ -1,0 +1,159 @@
+version: '3.8'
+ 
+services:
+ 
+  # ─── Bases de datos ────────────────────────────────────────────────────────
+ 
+  db:
+    image: postgres:16.1
+    container_name: bd-ventas_mapped
+    restart: always
+    volumes:
+      - ./sql/create_schema.sql:/docker-entrypoint-initdb.d/create_schema.sql
+      - ./sql/data.sql:/docker-entrypoint-initdb.d/data.sql
+    environment:
+      POSTGRES_DB: 'ventasmsmapped'
+      POSTGRES_USER: 'serviceventas'
+      POSTGRES_PASSWORD: 'ms123'
+    ports:
+      - '5433:5432'
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-security
+    restart: always
+    environment:
+      MYSQL_DATABASE: security_proyecto
+      MYSQL_ROOT_PASSWORD: security_2026
+    ports:
+      - '3308:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-bd/sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password
+ 
+ 
+ 
+  # ─── Infraestructura ───────────────────────────────────────────────────────
+ 
+  ms-registry-server:
+    image: ms-registry-server:latest
+    build: ./registry_server
+    container_name: ms-registry-server
+    restart: always
+    ports:
+      - '8761:8761'
+  
+  ms-config-server:
+    build:
+      context: ./config_serve
+    container_name: ms-config-server
+    restart: always
+    ports:
+      - '8888:8888'
+    depends_on:
+      - ms-registry-server
+    environment:
+      EUREKA_URL: http://ms-registry-server:8761/eureka/
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 8888 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+
+
+  ms-auth:
+    build:
+      context: ./ms-auth
+    container_name: ms-auth
+    restart: always
+    ports:
+      - '3030:3030'
+    depends_on:
+      ms-config-server:
+        condition: service_healthy
+      mysql-db:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://ms-registry-server:8761/eureka/
+      CONFIG_SERVER_HOST: http://ms-config-server:8888
+      # Credenciales MySQL directas como fallback
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/security_proyecto
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: security_2026
+      SPRING_DATASOURCE_DRIVER-CLASS-NAME: com.mysql.cj.jdbc.Driver
+  
+  ms-cliente:
+    build:
+      context: ./ms-cliente
+    container_name: ms-cliente
+    restart: always
+    ports:
+      - '8084:8084'
+    depends_on:
+      ms-config-server:
+        condition: service_healthy
+      db:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://ms-registry-server:8761/eureka/
+      CONFIG_SERVER_HOST: http://ms-config-server:8888
+  
+  ms-producto:
+    build:
+      context: ./ms-producto
+    container_name: ms-producto
+    restart: always
+    ports:
+      - '8085:8085'
+    depends_on:
+      ms-config-server:
+        condition: service_healthy
+      db:
+        condition: service_started
+      ms-auth:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://ms-registry-server:8761/eureka/
+      CONFIG_SERVER_HOST: http://ms-config-server:8888
+
+  venta-ms:
+    build:
+      context: ./venta-ms
+    container_name: venta-ms
+    restart: always
+    ports:
+      - '8086:8086'
+    depends_on:
+      ms-config-server:
+        condition: service_healthy
+      db:
+        condition: service_started
+      ms-cliente:
+        condition: service_started
+      ms-producto:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://ms-registry-server:8761/eureka/
+      CONFIG_SERVER_HOST: http://ms-config-server:8888
+ 
+  ms-gateway:
+    build:
+      context: ./gateway-ms-ventas
+    container_name: ms-gateway
+    restart: always
+    ports:
+      - '4040:4040'
+    depends_on:
+      - ms-registry-server
+      - ms-auth
+      - ms-cliente
+      - ms-producto
+      - venta-ms
+    environment:
+      EUREKA_URL: http://ms-registry-server:8761/eureka/
+      SPRING_PROFILES_ACTIVE: oauth2
+  
+volumes:
+  mysql_data:

@@ -1,0 +1,23 @@
+# FIX: el bloque "logging" estaba anidado DENTRO de eureka.client.service-url (indentación incorrecta)
+# FIX: perfil cambiado a "oauth2" para que coincida con el GatewayBeans que usa URLs Docker
+spring:
+  application:
+    name: gateway-ms-ventas
+
+  profiles:
+    default: oauth2  # eureka-off, eureka-on, oauth2
+
+server:
+  port: 4040
+
+eureka:
+  instance:
+    instance-id: "${spring.application.name}:${random.value}"
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}
+
+logging:                                  # FIX: nivel correcto, fuera de eureka
+  level:
+    org.springframework.cloud.gateway: TRACE
+    reactor.netty.http.client: DEBUG

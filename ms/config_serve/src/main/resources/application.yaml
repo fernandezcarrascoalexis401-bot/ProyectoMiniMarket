@@ -1,0 +1,30 @@
+spring:
+  profiles:
+    active: default
+
+  application:
+    name: config_serve
+
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/fernandezcarrascoalexis401-bot/MicroServicio_minimarket_2026-1.git
+          default-label: master
+          clone-on-start: true
+          username: fernandezcarrascoalexis401-bot
+          password: ${GIT_PASSWORD}
+
+server:
+  port: 8888
+
+eureka:
+  instance:
+    instance-id: "${spring.application.name}:${random.value}"
+
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}
+      #defaultZone: http://localhost:8761/eureka/
+
+      #EUREKA_URL

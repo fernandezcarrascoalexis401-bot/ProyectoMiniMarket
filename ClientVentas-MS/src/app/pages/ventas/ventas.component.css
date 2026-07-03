@@ -1,0 +1,138 @@
+.ventas-page { padding: 0; }
+
+/* ── Catálogo ─────────────────────────────────────────────────────────────── */
+.catalogo-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalogo-scroll {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.catalogo-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalogo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  border: none;
+  background: #fff;
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #f1f3f5;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.catalogo-item:hover {
+  background-color: #f8f9fa;
+}
+
+.catalogo-item:hover .catalogo-item__add {
+  color: #0d6efd;
+  transform: scale(1.1);
+}
+
+.catalogo-item.sin-stock {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.catalogo-item__img {
+  width: 42px;
+  height: 42px;
+  border-radius: 0.4rem;
+  background: #f1f3f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.catalogo-item__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.catalogo-item__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catalogo-item__nombre {
+  font-weight: 500;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalogo-item__meta {
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+.catalogo-item__add {
+  color: #adb5bd;
+  font-size: 1.1rem;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+/* ── Resto (carrito, cliente, etc.) ──────────────────────────────────────── */
+.cliente-card {
+  background: #f8fbff;
+  border: 1px solid #cfe2ff;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qty-control .btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qty-value {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.table th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6c757d;
+}
+
+.table td { font-size: 0.9rem; }
+
+@media (max-width: 768px) {
+  .catalogo-scroll { max-height: 320px; }
+  .card-footer .d-flex {
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,98 @@
+<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100">
+  <div class="login-card card border-0 shadow-sm">
+
+    <!-- Header -->
+    <div class="card-top text-center py-4 px-4">
+      <div class="brand-icon mx-auto mb-3">
+        <i class="bi bi-shield-lock"></i>
+      </div>
+      <h4 class="fw-semibold mb-1">Iniciar sesión</h4>
+      <p class="text-muted small mb-0">Sistema de Ventas</p>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body px-4 pb-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Username -->
+        <div class="mb-3">
+          <label class="form-label fw-medium small" for="username">Usuario</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-person text-muted"></i>
+            </span>
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              class="form-control border-start-0 ps-1"
+              [class.is-invalid]="username.invalid && username.touched"
+              placeholder="Ingresa tu usuario"
+              autocomplete="username"
+            />
+            <div class="invalid-feedback">
+              @if (username.errors?.['required'])  { El usuario es requerido. }
+              @if (username.errors?.['minlength']) { Mínimo 3 caracteres. }
+            </div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-4">
+          <label class="form-label fw-medium small" for="password">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-lock text-muted"></i>
+            </span>
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              class="form-control border-start-0 border-end-0 ps-1"
+              [class.is-invalid]="password.invalid && password.touched"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="input-group-text bg-light border-start-0"
+              (click)="togglePassword()"
+            >
+              <i class="bi text-muted"
+                 [class.bi-eye]="!showPassword"
+                 [class.bi-eye-slash]="showPassword">
+              </i>
+            </button>
+            <div class="invalid-feedback">
+              @if (password.errors?.['required'])  { La contraseña es requerida. }
+              @if (password.errors?.['minlength']) { Mínimo 4 caracteres. }
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="d-grid mb-3">
+          <button
+            type="submit"
+            class="btn btn-primary fw-medium"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Verificando...
+            } @else {
+              <i class="bi bi-box-arrow-in-right me-2"></i>Ingresar
+            }
+          </button>
+        </div>
+
+        <p class="text-center small text-muted mb-0">
+          ¿No tienes cuenta?
+          <a routerLink="/register" class="text-primary text-decoration-none">Regístrate</a>
+        </p>
+
+      </form>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,26 @@
+{
+  "/ms-auth": {
+    "target": "http://localhost:3030",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true
+  },
+  "/cliente": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true
+  },
+  "/producto": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true
+  },
+  "/venta": {
+    "target": "http://localhost:8086",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true
+  }
+}
